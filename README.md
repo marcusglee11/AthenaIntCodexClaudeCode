@@ -17,3 +17,5 @@ Cross-IDE Athena memory integration for Claude Code, Codex, and Antigravity.
 
 ## Usage
 Copy templates and hooks into your target environment, then apply the validation checklist.
+
+- Shell portability: Codex wrapper resolves executable candidates via `type -a codex` (bash-safe), not `command -v -a`.

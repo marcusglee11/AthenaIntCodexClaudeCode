@@ -13,15 +13,37 @@ resolve_codex_bin() {
     return 0
   fi
 
-  while IFS= read -r candidate; do
-    [ -z "$candidate" ] && continue
-    local real
-    real="$(readlink -f "$candidate" 2>/dev/null || echo "$candidate")"
+  local line
+  local candidate
+  local real
+
+  while IFS= read -r line; do
+    candidate=""
+
+    case "$line" in
+      *" aliased to "*)
+        # Ignore aliases; we need a real executable path.
+        continue
+        ;;
+      *" is "/*)
+        candidate="${line##* is }"
+        ;;
+      /*)
+        candidate="$line"
+        ;;
+      *)
+        continue
+        ;;
+    esac
+
+    [ -n "$candidate" ] || continue
+
+    real="$(readlink -f "$candidate" 2>/dev/null || printf "%s" "$candidate")"
     if [ "$real" != "$self_path" ]; then
       echo "$candidate"
       return 0
     fi
-  done < <(command -v -a codex 2>/dev/null || true)
+  done < <(type -a codex 2>/dev/null || true)
 
   return 1
 }
