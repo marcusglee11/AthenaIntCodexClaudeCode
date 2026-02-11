@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+log() {
+  echo "[Athena/Codex] $*" >&2
+}
+
+self_path="$(readlink -f "$0")"
+
+resolve_codex_bin() {
+  if [ -n "${CODEX_REAL_BIN:-}" ] && [ -x "${CODEX_REAL_BIN}" ]; then
+    echo "${CODEX_REAL_BIN}"
+    return 0
+  fi
+
+  local line
+  local candidate
+  local real
+
+  while IFS= read -r line; do
+    candidate=""
+
+    case "$line" in
+      *" aliased to "*)
+        # Ignore aliases; we need a real executable path.
+        continue
+        ;;
+      *" is "/*)
+        candidate="${line##* is }"
+        ;;
+      /*)
+        candidate="$line"
+        ;;
+      *)
+        continue
+        ;;
+    esac
+
+    [ -n "$candidate" ] || continue
+
+    real="$(readlink -f "$candidate" 2>/dev/null || printf "%s" "$candidate")"
+    if [ "$real" != "$self_path" ]; then
+      echo "$candidate"
+      return 0
+    fi
+  done < <(type -a codex 2>/dev/null || true)
+
+  return 1
+}
+
+find_athena_root() {
+  local start="$1"
+  local cur
+  cur="$(cd "$start" 2>/dev/null && pwd -P || pwd -P)"
+
+  while [ -n "$cur" ] && [ "$cur" != "/" ]; do
+    if [ -f "$cur/.athena_root" ] || [ -f "$cur/.context/CANONICAL.md" ]; then
+      echo "$cur"
+      return 0
+    fi
+    cur="$(dirname "$cur")"
+  done
+
+  return 1
+}
+
+run_athena() {
+  local root="$1"
+  shift
+  if command -v athena >/dev/null 2>&1; then
+    (cd "$root" && ATHENA_ROOT="$root" athena "$@")
+    return $?
+  fi
+
+  if command -v python3 >/dev/null 2>&1; then
+    (cd "$root" && ATHENA_ROOT="$root" python3 -m athena "$@")
+    return $?
+  fi
+
+  return 127
+}
+
+ensure_session() {
+  local root="$1"
+  local today
+  local legacy_logs
+  local modern_logs
+
+  today="$(date +%Y-%m-%d)-session-"
+  legacy_logs="$root/session_logs"
+  modern_logs="$root/.context/memories/session_logs"
+
+  if compgen -G "$legacy_logs/${today}*.md" >/dev/null 2>&1; then
+    return 0
+  fi
+  if compgen -G "$modern_logs/${today}*.md" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  mkdir -p "$legacy_logs" "$modern_logs"
+
+  run_athena "$root" >/dev/null 2>&1 || return 1
+
+  if compgen -G "$legacy_logs/${today}*.md" >/dev/null 2>&1; then
+    return 0
+  fi
+  if compgen -G "$modern_logs/${today}*.md" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  return 1
+}
+
+CODEX_BIN="$(resolve_codex_bin || true)"
+if [ -z "$CODEX_BIN" ]; then
+  log "codex executable not found"
+  exit 127
+fi
+
+if [ "${ATHENA_CODEX_WRAPPED:-0}" = "1" ]; then
+  exec "$CODEX_BIN" "$@"
+fi
+
+export ATHENA_CODEX_WRAPPED=1
+
+ROOT=""
+if ROOT="$(find_athena_root "$(pwd -P)")"; then
+  export ATHENA_ROOT="$ROOT"
+  if [ -f "$ROOT/.context/CANONICAL.md" ]; then
+    if ensure_session "$ROOT"; then
+      log "Athena memory active ($ROOT)"
+    else
+      log "Athena workspace detected but auto-boot failed ($ROOT)"
+    fi
+  fi
+fi
+
+exec "$CODEX_BIN" "$@"

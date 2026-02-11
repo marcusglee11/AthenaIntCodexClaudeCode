@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(athena save *)",
+      "Bash(athena --end*)",
+      "Bash(athena check*)",
+      "Bash(athena *)"
+    ]
+  }
+}
