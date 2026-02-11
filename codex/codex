@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -z "${CODEX_REAL_BIN:-}" ]; then
+  if command -v /home/linuxbrew/.linuxbrew/bin/codex >/dev/null 2>&1; then
+    export CODEX_REAL_BIN="/home/linuxbrew/.linuxbrew/bin/codex"
+  fi
+fi
+
+exec "$HOME/bin/codex-athena" "$@"
