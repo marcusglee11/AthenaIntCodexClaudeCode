@@ -82,3 +82,12 @@ This workspace has persistent memory via the Athena framework. At session start,
 - Read `CANONICAL.md` before non-trivial tasks
 - Suggest `athena save` after significant work
 - Session logs use `YYYY-MM-DD-session-XX.md`
+
+## Task Coordination (Fallback)
+
+Use `.tasks/<task-name>.md` as the coordination artifact when MCP delegation is unavailable or impractical.
+
+- Status values: `PLANNING | BUILDING | REVIEWING | DONE`
+- Claude role: writes `Plan` and `Review`
+- Codex role: writes `Build Notes` and updates `Status`
+- When asked to build from a task file, implement against the `Plan` and record completion notes
