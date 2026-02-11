@@ -15,8 +15,14 @@ import google.generativeai as genai
 load_dotenv()
 
 # Configure Gemini
+# Configure Gemini
 api_key = os.environ.get("GOOGLE_API_KEY")
-genai.configure(api_key=api_key)
+if api_key:
+    genai.configure(api_key=api_key)
+else:
+    # Fallback to Application Default Credentials (ADC)
+    genai.configure()
+
 model = genai.GenerativeModel("gemini-3-flash-preview")
 
 WORKSPACE = Path(__file__).resolve().parent.parent.parent

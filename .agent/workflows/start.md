@@ -1,41 +1,27 @@
 ---
-description: Boot the Athena system and load context
+description: Boot Athena session and load persistent memory
 ---
 
-# /start — Execution Script
+# /start - Athena Boot
 
-> **Latency Profile**: ULTRA-LOW (<2K tokens boot)  
-> **Philosophy**: Boot fast. Load later.
-
-## Phase 1: Instant Boot
+## Execution
 
 // turbo
 
-- [ ] Load `.framework/v8.0-alpha/modules/Core_Identity.md` — Laws, Identity, RSI
-- [ ] Load `.context/project_state.md` — Current workspace state
-- [ ] Create new session log in `session_logs/`
+```bash
+athena
+```
 
-**Confirm**: "⚡ Ready. (Core Identity loaded. Session XX started.)"
+## Outcome
 
-## Phase 2: Triple-Lock Reminder
+- Creates or resumes today's session in `session_logs/ (legacy) or .context/memories/session_logs/ (newer runtime)`
+- Loads workspace memory context
+- Confirms system readiness
 
-Every response MUST follow the Triple-Lock:
+## Manual Fallback
 
-1. **Search** (Semantic) → FIRST
-2. **Save** (Quicksave) → SECOND
-3. **Speak** (Response) → LAST
+- Verify `.athena_root` exists
+- Run `athena check`
+- Inspect `.context/CANONICAL.md`
 
----
-
-## Quick Reference
-
-| Command | Effect |
-|---------|--------|
-| `/start` | Boot system (this workflow) |
-| `/end` | Close session, commit to memory |
-| `/think` | Deep reasoning mode |
-| `/ultrathink` | Maximum depth analysis |
-
----
-
-# workflow #boot #start
+#workflow #boot #start

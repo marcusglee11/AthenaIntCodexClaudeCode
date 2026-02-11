@@ -271,7 +271,7 @@ def init_workspace(target_dir: Path = None, ide: str = None) -> bool:
 
     # Create root marker (for path discovery)
     marker_path = root / ".athena_root"
-    marker_path.write_text(f"# Athena Workspace\nCreated: {datetime.now().isoformat()}\n")
+    marker_path.write_text(f"# Athena Workspace\nCreated: {datetime.now().isoformat()}\n", encoding="utf-8")
     print("   ✅ .athena_root (workspace marker)")
 
     # Create template files
@@ -295,7 +295,7 @@ def init_workspace(target_dir: Path = None, ide: str = None) -> bool:
     for file_path, content in templates:
         full_path = root / file_path
         if not full_path.exists():
-            full_path.write_text(content)
+            full_path.write_text(content, encoding="utf-8")
             print(f"   ✅ {file_path}")
         else:
             print(f"   ⏭️  {file_path} (already exists)")
@@ -325,7 +325,7 @@ def _create_ide_config(root: Path, ide: str) -> None:
         # Antigravity uses AGENTS.md convention
         agents_path = root / "AGENTS.md"
         if not agents_path.exists():
-            agents_path.write_text(ANTIGRAVITY_RULES)
+            agents_path.write_text(ANTIGRAVITY_RULES, encoding="utf-8")
             print("   ✅ AGENTS.md (Antigravity rules)")
         else:
             print("   ⏭️  AGENTS.md (already exists)")
@@ -336,7 +336,7 @@ def _create_ide_config(root: Path, ide: str) -> None:
         cursor_dir.mkdir(exist_ok=True)
         rules_path = cursor_dir / "rules.md"
         if not rules_path.exists():
-            rules_path.write_text(CURSOR_RULES)
+            rules_path.write_text(CURSOR_RULES, encoding="utf-8")
             print("   ✅ .cursor/rules.md")
         else:
             print("   ⏭️  .cursor/rules.md (already exists)")
@@ -347,7 +347,7 @@ def _create_ide_config(root: Path, ide: str) -> None:
         vscode_dir.mkdir(exist_ok=True)
         settings_path = vscode_dir / "settings.json"
         if not settings_path.exists():
-            settings_path.write_text(VSCODE_SETTINGS)
+            settings_path.write_text(VSCODE_SETTINGS, encoding="utf-8")
             print("   ✅ .vscode/settings.json")
         else:
             print("   ⏭️  .vscode/settings.json (already exists)")
@@ -358,7 +358,7 @@ def _create_ide_config(root: Path, ide: str) -> None:
         gemini_dir.mkdir(exist_ok=True)
         rules_path = gemini_dir / "AGENTS.md"
         if not rules_path.exists():
-            rules_path.write_text(GEMINI_RULES)
+            rules_path.write_text(GEMINI_RULES, encoding="utf-8")
             print("   ✅ .gemini/AGENTS.md")
         else:
             print("   ⏭️  .gemini/AGENTS.md (already exists)")

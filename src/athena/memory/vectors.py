@@ -135,15 +135,35 @@ def get_embedding(text: str) -> List[float]:
 
     api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
-        raise ValueError("GOOGLE_API_KEY missing.")
+        import google.auth
+        import google.auth.transport.requests
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={api_key}"
+        try:
+            credentials, project = google.auth.default(
+                scopes=["https://www.googleapis.com/auth/cloud-platform"]
+            )
+            # Refresh token to ensure it's valid
+            request = google.auth.transport.requests.Request()
+            credentials.refresh(request)
+            
+            # Construct authenticated request
+            url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
+            headers = {
+                "Authorization": f"Bearer {credentials.token}",
+                "Content-Type": "application/json"
+            }
+        except Exception as e:
+            raise ValueError(f"GOOGLE_API_KEY missing and ADC failed: {e}")
+    else:
+        # Standard API Key Auth
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={api_key}"
+        headers = {"Content-Type": "application/json"}
     payload = {
         "model": "models/gemini-embedding-001",
         "content": {"parts": [{"text": text}]},
     }
 
-    response = requests.post(url, json=payload, timeout=20)
+    response = requests.post(url, json=payload, headers=headers, timeout=20)
     response.raise_for_status()
     embedding = response.json()["embedding"]["values"]
 

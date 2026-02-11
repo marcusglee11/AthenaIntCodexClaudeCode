@@ -1,30 +1,26 @@
 ---
-description: Close session and save learnings to memory
+description: Close Athena session and persist learnings
 ---
 
-# /end — Session Close
+# /end - Athena Session Close
 
-## Phase 1: Review Session
+## Execution
 
-- [ ] Read all checkpoints from current session log
-- [ ] Identify key decisions and insights
+// turbo
 
-## Phase 2: Synthesize
+```bash
+athena --end
+```
 
-- [ ] Fill in session log sections:
-  - Key Topics
-  - Decisions Made
-  - Action Items
+## Outcome
 
-## Phase 3: Commit
+- Closes active session log
+- Updates metadata and learnings
+- Persists memory for next session
 
-- [ ] Git add and commit the session log
-- [ ] Message format: "Session XX: <brief summary>"
+## Manual Fallback
 
-## Phase 4: Confirm
+- Run `athena check`
+- Confirm latest file in `.context/memories/session_logs/`
 
-- [ ] Output: "✅ Session XX closed and committed."
-
----
-
-# workflow #session #end
+#workflow #end #session

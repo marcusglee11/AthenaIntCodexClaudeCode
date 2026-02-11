@@ -1,63 +1,26 @@
----created: 2025-12-13
-last_updated: 2026-01-30
+---
+description: Save a checkpoint to Athena memory without closing session
 ---
 
----description: Mid-session checkpoint — save progress without full maintenance
-created: 2025-12-13
-last_updated: 2025-12-31
----
+# /save - Athena Checkpoint
 
-# /save — Checkpoint Script
+## Execution
 
-> **Use Case**: Save progress mid-session without closing. Resume immediately after.
+// turbo
 
-## 1. Quick Session Log Update
-
-- [ ] Append current progress to session log in `.context/memories/session_logs/`
-- [ ] Format: Checkpoint entry with timestamp and bullet summary
-
-```markdown
-### Checkpoint [HH:MM SGT]
-
-- [Brief summary of what was discussed/accomplished since last save]
-- [Any key decisions or insights]
+```bash
+athena save "Brief summary of current progress"
 ```
 
-## 2. Resume
+## Outcome
 
-- [ ] Confirm: "📍 Checkpoint saved. Continuing session."
-- [ ] Continue with user's next query
+- Appends timestamped checkpoint to today's session log
+- Keeps the current session open
 
----
+## Use When
 
-## What /save SKIPS (deferred to /end)
+- Reaching a milestone
+- Switching topics
+- Before risky changes
 
-| Task | /save | /end |
-|------|-------|------|
-| Session log update | ✅ | ✅ |
-| Maintenance scripts | ❌ | ✅ |
-| Coherence check | ❌ | ✅ |
-| Cross-reference audit | ❌ | ✅ |
-| Git commit | ❌ | ✅ |
-| Profile/protocol updates | ❌ | ✅ |
-
----
-
-## When to Use
-
-- Long sessions with natural break points
-- Before switching topics (preserve context)
-- Before risky experiments (rollback point)
-- "Save my progress, I'll be back"
-
----
-
-## References
-
-- This workflow was created during the early development of Athena's session management system.
-
----
-
-## Tagging
-
-# workflow #automation #save
+#workflow #save #checkpoint
